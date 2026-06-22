@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>éclats — un livre qui ne se lit pas dans l'ordre</title>
+<style>
+:root {
+  --bg: #0f0a05;
+  --text: #e8dcc8;
+  --muted: #8a7c6b;
+  --card-bg: rgba(255,255,255,0.025);
+  --card-border: rgba(255,255,255,0.06);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.7;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(230,179,101,0.08), transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+main { position: relative; z-index: 1; }
+#page {
+  max-width: 620px; margin: 0 auto; padding: 80px 28px 120px;
+  animation: fadeIn 0.4s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.accent-bar { height: 3px; width: 48px; border-radius: 3px; margin: 0 0 32px; transition: background 0.5s; }
+h1 { font-size: 2.4rem; font-weight: 400; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.02em; }
+.subtitle { color: var(--muted); font-style: italic; font-size: 1rem; margin: 0 0 36px; }
+.body-text { margin: 0 0 40px; }
+.body-text p { margin: 0 0 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--card-border); }
+.link-card {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--card-border); border-radius: 40px;
+  background: var(--card-bg);
+  color: var(--text); text-decoration: none; font-size: 0.92rem;
+  transition: all 0.2s; cursor: pointer;
+}
+.link-card:hover { border-color: var(--accent); background: rgba(255,255,255,0.05); transform: translateY(-1px); }
+.link-card .arrow { opacity: 0.5; font-size: 0.85rem; }
+.dot-nav { 
+  display: flex; gap: 8px; justify-content: center; margin: 0 0 48px; flex-wrap: wrap;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--card-border);
+  cursor: pointer; transition: all 0.2s; border: none;
+}
+.dot.active { background: var(--accent); transform: scale(1.4); }
+.dot:hover { background: var(--muted); }
+.random-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px solid var(--card-border); border-radius: 40px;
+  color: var(--muted); padding: 8px 16px; cursor: pointer; font-family: inherit;
+  font-size: 0.85rem; transition: all 0.2s;
+}
+.random-btn:hover { border-color: var(--accent); color: var(--text); }
+.toolbar {
+  max-width: 620px; margin: 0 auto; padding: 0 28px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+footer {
+  text-align: center; color: var(--muted); font-size: 0.78rem; 
+  padding: 40px 28px 60px; border-top: 1px solid var(--card-border);
+  max-width: 620px; margin: 0 auto;
+}
+footer a { color: var(--muted); }
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  #page { padding: 48px 20px 80px; }
+  h1 { font-size: 1.8rem; }
+  .links { gap: 8px; }
+  .link-card { padding: 8px 14px; font-size: 0.85rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="toolbar">
+    <div class="dot-nav" id="dots"></div>
+    <button class="random-btn" onclick="randomPage()" aria-label="Page aléatoire">🎲 hasard</button>
+  </div>
+  <div id="page"></div>
+  <footer>
+    <p><a href="https://github.com/quentinOSkai/eclats">éclats</a> — un livre non-linéaire</p>
+  </footer>
+</main>
+
+<script>
+const pages = {
+  "home": {
+    "id": "home",
+    "title": "Tu n'es pas cassé.",
+    "accent": "#e6b365",
+    "subtitle": "Un livre qui ne se lit pas dans l'ordre.",
+    "body": "Ceci n'est pas un livre normal. Tu peux commencer n'importe où. Suivre n'importe quel fil. Revenir. Partir. Oublier. C'est fait pour ça.\n\nChaque page est un fragment. Une idée. Une vérité que personne ne t'a dite assez tôt.\n\nTouche ce qui t'appelle.",
+    "links": [
+      {"to": "dopamine", "label": "Pourquoi tout coûte si cher"},
+      {"to": "time", "label": "Le temps n'existe pas"},
+      {"to": "mask", "label": "La personne que tu joues"},
+      {"to": "hyperfocus", "label": "Quand le monde disparaît"}
+    ]
+  },
+  "dopamine": {
+    "id": "dopamine",
+    "title": "Tu n'es pas paresseux.",
+    "accent": "#58b451",
+    "subtitle": "Ton cerveau a juste un prix minimum.",
+    "body": "Un cerveau neurotypique produit assez de dopamine pour rendre les tâches ordinaires supportables. Le tien, non.\n\nRanger sa chambre = 0 dopamine. Commencer un rapport = douleur physique. Répondre à ce mail = impossible.\n\nCe n'est pas de la paresse. C'est un cerveau qui ne paie pas pour les mêmes choses.\n\nTu ne manques pas de discipline. Tu manques de carburant.",
+    "links": [
+      {"to": "time", "label": "Le temps, parlons-en"},
+      {"to": "hyperfocus", "label": "L'autre extrême"},
+      {"to": "home", "label": "Recommencer"}
+    ]
+  },
+  "time": {
+    "id": "time",
+    "title": "Le temps n'existe pas.",
+    "accent": "#7c5ce0",
+    "subtitle": "Juste 'maintenant' et 'pas maintenant'.",
+    "body": "Tu sais que tu as un rendez-vous dans deux heures. Tu le sais. Et pourtant.\n\nPour un cerveau ADHD, il n'y a que deux temps : NOW et NOT NOW. Si ce n'est pas maintenant, ce n'est pas réel. Le futur est une idée abstraite, comme le concept de 'plus tard' ou 'je m'en occuperai'.\n\nTu n'es pas irrespectueux quand tu es en retard. Tu n'es pas désorganisé. Ton cerveau n'a juste pas de chronomètre interne. C'est un fait neurologique, pas un défaut moral.",
+    "links": [
+      {"to": "wall", "label": "Le mur du 'je devrais'"},
+      {"to": "dopamine", "label": "Pourquoi c'est si dur de commencer"},
+      {"to": "home", "label": "Retour"}
+    ]
+  },
+  "mask": {
+    "id": "mask",
+    "title": "Tu es épuisé parce que tu joues un rôle.",
+    "accent": "#d94f4f",
+    "subtitle": "Masking : le spectacle permanent.",
+    "body": "Tu sais exactement comment agir 'normalement'. Tu l'as appris très tôt. Ne pas couper la parole. Ne pas bouger. Faire semblant d'écouter. Rire aux bons moments.\n\nÇa s'appelle le masking. Et c'est un travail à plein temps que personne ne voit.\n\nLe problème : ça marche. Les gens te trouvent charmant, intelligent, 'intense mais intéressant'. Alors tu continues. Et le soir tu t'effondres.\n\nLe masking n'est pas gratuit. Il est facturé en fatigue.",
+    "links": [
+      {"to": "rsd", "label": "Ce qui arrive quand le masque glisse"},
+      {"to": "home", "label": "Accueil"},
+      {"to": "hyperfocus", "label": "Quand tu n'as plus besoin du masque"}
+    ]
+  },
+  "hyperfocus": {
+    "id": "hyperfocus",
+    "title": "Le monde disparaît.",
+    "accent": "#3b82f6",
+    "subtitle": "Et c'est la meilleure chose qui puisse t'arriver.",
+    "body": "Tu t'assois pour 'juste vérifier un truc'. Six heures passent. Tu n'as pas mangé. Tu n'as pas bu. Le soleil s'est couché puis levé. Tu n'as rien vu.\n\nC'est l'hyperfocus. Le superpouvoir le plus incompris du cerveau ADHD.\n\nQuand tu trouves quelque chose qui clique — un problème, un projet, une idée — ton cerveau verrouille. Rien d'autre n'existe. Tu produis plus en une nuit que la plupart des gens en une semaine.\n\nLe piège : tu ne choisis pas la cible. Et le crash d'après est réel.",
+    "links": [
+      {"to": "dopamine", "label": "Pourquoi ça arrive"},
+      {"to": "crash", "label": "L'après"},
+      {"to": "home", "label": "Accueil"}
+    ]
+  },
+  "rsd": {
+    "id": "rsd",
+    "title": "Rejection Sensitive Dysphoria",
+    "accent": "#f59e0b",
+    "subtitle": "Quand 'non' fait plus mal qu'un coup.",
+    "body": "Quelqu'un te dit un truc anodin. 'On peut en parler plus tard?' Ton cerveau entend : 'Tu es un problème. Je ne veux pas de toi.'\n\nCe n'est pas de la sensibilité excessive. C'est neurologique. Les cerveaux ADHD traitent le rejet — réel ou perçu — comme une douleur physique. Littéralement.\n\nTu n'es pas 'trop sensible'. Tu as un système nerveux qui réagit au rejet comme à une menace de survie. C'est réel. C'est validé par la science. Et ça se gère.",
+    "links": [
+      {"to": "mask", "label": "Pourquoi tu portes un masque"},
+      {"to": "home", "label": "Accueil"},
+      {"to": "wall", "label": "Le mur"}
+    ]
+  },
+  "wall": {
+    "id": "wall",
+    "title": "Le mur de l'horrible.",
+    "accent": "#8b5cf6",
+    "subtitle": "Cette chose simple que tu ne peux pas faire.",
+    "body": "Il y a cette chose. Tu sais que tu dois la faire. Elle est simple. Elle prendrait 5 minutes. Tu y penses tous les jours. Parfois plusieurs fois par jour. Chaque fois, la honte monte d'un cran.\n\nÇa s'appelle le Wall of Awful. Un mur construit brique par brique — chaque fois que tu n'as pas réussi à le faire, la honte ajoute une couche. Maintenant ce n'est plus juste la tâche. C'est la tâche + 6 mois de culpabilité + le sentiment d'être un incapable.\n\nLa solution n'est pas 'fais-le juste'. La solution est de comprendre le mur.",
+    "links": [
+      {"to": "dopamine", "label": "Le vrai problème"},
+      {"to": "home", "label": "Accueil"},
+      {"to": "time", "label": "Le temps"}
+    ]
+  },
+  "crash": {
+    "id": "crash",
+    "title": "Après l'hyperfocus, le vide.",
+    "accent": "#6366f1",
+    "subtitle": "Le crash post-productivité est réel.",
+    "body": "Tu as produit l'équivalent d'un mois de travail en une nuit. Tu es un génie. Tu es invincible. Tu vas enfin tout régler.\n\nEt puis plus rien. Le lendemain, ouvrir un onglet est impossible. Répondre à un SMS demande une énergie monumentale. Tu te détestes.\n\nCe n'est pas un échec moral. C'est un crash dopamine. Après une surcharge, ton cerveau est en déficit. Il a tout brûlé. Il faut recharger.\n\nLa clé n'est pas d'éviter l'hyperfocus. C'est de construire des ponts pour le retour.",
+    "links": [
+      {"to": "hyperfocus", "label": "L'autre côté"},
+      {"to": "dopamine", "label": "Le cycle"},
+      {"to": "home", "label": "Accueil"}
+    ]
+  }
+};
+
+const pageIds = Object.keys(pages);
+let currentId = 'home';
+
+function render(id) {
+  currentId = id;
+  const p = pages[id];
+  if (!p) return render('home');
+  
+  document.documentElement.style.setProperty('--accent', p.accent);
+  
+  const bodyHtml = p.body.split('\n\n').map(para => 
+    `<p>${para.replace(/\n/g, '<br>')}</p>`
+  ).join('');
+  
+  const linksHtml = p.links.map(l => 
+    `<a class="link-card" href="#${l.to}" onclick="navigate('${l.to}');return false">
+      <span class="arrow">→</span> ${l.label}
+    </a>`
+  ).join('');
+  
+  document.getElementById('page').innerHTML = `
+    <div class="accent-bar" style="background:${p.accent}"></div>
+    <h1>${p.title}</h1>
+    <p class="subtitle">${p.subtitle}</p>
+    <div class="body-text">${bodyHtml}</div>
+    <nav class="links">${linksHtml}</nav>
+  `;
+  
+  renderDots();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  history.pushState({id}, '', `#${id}`);
+}
+
+function navigate(id) {
+  document.getElementById('page').style.opacity = '0';
+  document.getElementById('page').style.transform = 'translateY(6px)';
+  setTimeout(() => {
+    render(id);
+    document.getElementById('page').style.opacity = '1';
+    document.getElementById('page').style.transform = 'translateY(0)';
+  }, 200);
+}
+
+function randomPage() {
+  const others = pageIds.filter(id => id !== currentId);
+  const next = others[Math.floor(Math.random() * others.length)];
+  navigate(next);
+}
+
+function renderDots() {
+  document.getElementById('dots').innerHTML = pageIds.map(id => 
+    `<button class="dot${id === currentId ? ' active' : ''}" 
+      onclick="navigate('${id}')" aria-label="${pages[id].title}"></button>`
+  ).join('');
+}
+
+// Init
+const hash = window.location.hash.slice(1);
+render(pages[hash] ? hash : 'home');
+window.addEventListener('popstate', e => {
+  if (e.state && e.state.id) render(e.state.id);
+  else render('home');
+});
+</script>
+</body>
+</html>
